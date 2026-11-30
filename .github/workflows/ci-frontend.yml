@@ -18,7 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test
+      - run: npm exec -- playwright install --with-deps chromium
+      - run: npm run test:coverage
       - run: npm run build
 
   docker:

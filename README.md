@@ -70,6 +70,15 @@ npm run build
 npm run preview
 ```
 
+Para generar cobertura real de las utilidades y los recorridos de navegador:
+
+```bash
+npm exec -- playwright install --with-deps chromium
+npm run test:coverage
+```
+
+La suite utiliza API de prueba locales, valida los recorridos y combina cobertura V8 de Node y Chromium mediante mapas de fuentes. Escribe `coverage/lcov.info` con rutas del repositorio; no contacta servicios de producción. `coverage/` contiene resultados locales y queda fuera de Git. La configuración de Sonar distingue el árbol `tests/` del código de la aplicación sin excluir su análisis.
+
 Las pruebas cubren cliente HTTP, MFA/recuperación, inactividad, idempotencia, filtros, fondos, previsualización y costos, histórico y navegación pública. La suite conserva los cálculos y reportes del prototipo y comprueba la paridad de ambos idiomas. El build genera portada y guías mediante `scripts/`, valida TypeScript y produce `dist/`. Los archivos públicos generados se conservan junto con sus fuentes; el build debe reproducirlos.
 
 SonarQube Cloud analiza el proyecto [Team3DS_acciones-ud-frontend](https://sonarcloud.io/dashboard?id=Team3DS_acciones-ud-frontend) mediante análisis automático. Un resultado de `main` no acredita los cambios de otra revisión: comprobar el SHA analizado y su Quality Gate.

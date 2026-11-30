@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
+import { fileURLToPath } from 'node:url'
 
 const source = await readFile(new URL('../public/site/app-entry.js', import.meta.url), 'utf8')
 function navigate({ path = '/', search = '', hash = '', stored = null, blocked = false } = {}) {
@@ -9,7 +10,8 @@ function navigate({ path = '/', search = '', hash = '', stored = null, blocked =
   const keys = []
   const location = { pathname: path, search, hash, replace: target => redirects.push(target) }
   const sessionStorage = { getItem(key) { keys.push(key); if (blocked) throw new Error('Storage blocked'); return stored } }
-  vm.runInNewContext(source, { location, sessionStorage, URLSearchParams, Number })
+  vm.runInNewContext(source, { location, sessionStorage, URLSearchParams, Number },
+    { filename: fileURLToPath(new URL('../public/site/app-entry.js', import.meta.url)) })
   return { redirects, keys }
 }
 

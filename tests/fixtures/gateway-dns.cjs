@@ -8,6 +8,8 @@ const server = http.createServer((request, reply) => {
 })
 
 server.on('upgrade', (request, socket) => {
+  // RFC 6455 section 4.2.2 requires SHA-1 for Sec-WebSocket-Accept.
+  // This local test handshake does not hash credentials or authenticate a user.
   const accept = createHash('sha1')
     .update(request.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
     .digest('base64')

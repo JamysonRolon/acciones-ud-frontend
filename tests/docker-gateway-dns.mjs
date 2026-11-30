@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const image = process.argv[2] ?? 'acciones-ud-frontend:dns-test'
+const dockerExecutable = process.platform === 'win32'
+  ? 'C:/Program Files/Docker/Docker/resources/bin/docker.exe'
+  : '/usr/bin/docker'
 const prefix = `acciones-dns-${randomUUID().slice(0, 8)}`
 const network = `${prefix}-network`
 const subnet = `10.231.${Number.parseInt(randomUUID().slice(0, 2), 16)}.0/24`
@@ -21,7 +24,7 @@ const restPath = '/api/v1/market/status?source=dns-test&symbol=AAPL%2BMSFT'
 const socketPath = '/api/v1/market/ws/quotes/websocket?feed=iex&symbol=AAPL%2BMSFT'
 
 function docker(...args) {
-  return execFileSync('docker', args, { encoding: 'utf8', timeout: 60_000 }).trim()
+  return execFileSync(dockerExecutable, args, { encoding: 'utf8', timeout: 60_000 }).trim()
 }
 
 function startGateway(name, instance) {
