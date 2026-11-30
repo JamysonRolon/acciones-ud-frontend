@@ -35,7 +35,7 @@ const directory = path.join(root, 'coverage')
 await mkdir(directory, { recursive: true })
 const context = libReport.createContext({ dir: directory, coverageMap: map })
 for (const name of ['json', 'json-summary', 'lcovonly', 'text']) reports.create(name).execute(context)
-const perFile = map.files().sort().map(filename => {
+const perFile = map.files().sort((a, b) => a.localeCompare(b)).map(filename => {
   const item = map.fileCoverageFor(filename), lines = item.getLineCoverage()
   return { file: path.relative(root, filename).replaceAll(path.sep, '/'), ...item.toSummary().data,
     uncoveredLines: Object.entries(lines).filter(([, count]) => count === 0).map(([line]) => Number(line)) }

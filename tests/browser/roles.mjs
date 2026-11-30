@@ -171,7 +171,7 @@ try {
         await check('profile-personal-payload-' + label, async () => {
           const saved = calls.filter(call => call.path === '/profile' && call.method === 'PUT')
           assert.equal(saved.length, 1)
-          assert.deepEqual(Object.keys(saved[0].body).sort(), ['apellidos', 'celular', 'nombres'])
+          assert.deepEqual(Object.keys(saved[0].body).sort((a, b) => a.localeCompare(b)), ['apellidos', 'celular', 'nombres'])
           return { fields: Object.keys(saved[0].body), mockedMutationOnly: true }
         })
       }
