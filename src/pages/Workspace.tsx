@@ -22,7 +22,7 @@ import '@/styles/account.css'
 import { hasPremiumInterest, rememberPremiumInterest } from '@/utils/registration'
 
 const navigation = [
-  ['grid', 'overview'], ['wallet', 'portfolio'], ['chart', 'market'], ['orders', 'orders'],
+  ['grid', 'overview'], ['briefcase', 'portfolio'], ['chart', 'market'], ['orders', 'orders'],
   ['star', 'favorites'], ['wallet', 'funds'],
   ['crown', 'premium'], ['orders', 'reports'], ['shield', 'administration'], ['chart', 'business'], ['help', 'help'],
 ] as const
@@ -119,6 +119,8 @@ export default function Workspace({ user, logout }: { user: UserInfo; logout: ()
   const account = useResource<Balance>(investor ? '/accounts/me/balance' : null, revision)
   const visibleNavigation = navigation.filter(([, id]) => canAccess(id))
   const unread = useResource<{ count: number }>('/notifications/unread-count', revision)
+  const unreadCount = unread.data?.count ?? 0
+  const notificationLabel = unreadCount > 0 ? t('ws.unread', { count: unreadCount }) : t('top.notifications')
   const title = t('ws.nav.' + section)
   const name = [identity.nombres, identity.apellidos].filter(Boolean).join(' ') || identity.correo || user.correo
   const props = { userId: user.id, revision }
@@ -139,12 +141,12 @@ export default function Workspace({ user, logout }: { user: UserInfo; logout: ()
   return <div className="app-shell dynamic-dashboard">
     {mobileNav && <button type="button" className="nav-backdrop" aria-label={t('nav.closeMenu')} onClick={() => setMobileNav(false)}/>}
     <div id="workspace-navigation" ref={menuPanel} className={'sidebar ' + (mobileNav ? 'mobile-open' : '')} role={mobileNav ? 'dialog' : 'complementary'} aria-modal={mobileNav || undefined} aria-label={mobileNav ? t('top.mySpace') : undefined} tabIndex={mobileNav ? -1 : undefined}><Brand/>
-      <div className={'account-switch' + (investor ? '' : ' management-space')}><span className="account-symbol"><Icon name={investor ? 'wallet' : administrator ? 'shield' : 'chart'}/></span><div><strong>{t(investor ? 'nav.account' : 'management.workspace')}</strong>{investor ? account.data?.accountId && <small className="account-public-id">{account.data.accountId}</small> : <small>{t(administrator ? 'management.administrator' : 'management.executive')}</small>}</div></div>
+      {!investor && <div className="account-switch management-space"><span className="account-symbol"><Icon name={administrator ? 'shield' : 'chart'}/></span><div><strong>{t('management.workspace')}</strong><small>{t(administrator ? 'management.administrator' : 'management.executive')}</small></div></div>}
       <nav>{visibleNavigation.map(([icon, id]) => <button type="button" key={id} className={section === id ? 'active' : ''} aria-current={section === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon name={icon}/>{t('ws.nav.' + id)}</button>)}</nav>
       <div className="sidebar-bottom">{investor && subscription.data?.premium === false && <button type="button" className="sidebar-premium" onClick={() => navigate('premium')}><span><Icon name="crown" size={16}/> Premium</span><strong>{t('ux.premiumTitle')}</strong><small>{t('ux.premiumCopy')}</small><b>USD 12/{t('ux.month')} · USD 120/{t('ux.year')} →</b></button>}<details className="account-menu"><summary className="sidebar-user"><span className="avatar">{name[0]?.toUpperCase()}</span><span><strong>{name}</strong><small>{t('ux.accountMenu')}</small></span><Icon name="menu" size={16}/></summary><div className="account-menu-actions"><button type="button" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open'); navigate('profile') }}><Icon name="sun" size={17}/>{t('ws.nav.profile')}</button><button type="button" onClick={logout}><Icon name="exit" size={17}/>{t('nav.logout')}</button></div></details></div>
     </div>
     <div className="main-shell" inert={mobileNav}><header className="topbar"><div className="topbar-location"><button ref={menuButton} type="button" className="mobile-menu icon-button" aria-label={t('nav.openMenu')} aria-expanded={mobileNav} aria-controls="workspace-navigation" onClick={() => setMobileNav(true)}><Icon name="menu"/></button><span>{t(investor ? 'top.mySpace' : 'management.workspace')}</span><span className="breadcrumb-slash">/</span><strong>{title}</strong></div>
-      <div className="topbar-tools"><ThemeSelector/><LanguageSelector/><button type="button" className="icon-button notification-button" aria-label={unread.data?.count ? t('ws.unread', { count: unread.data.count }) : t('top.notifications')} onClick={() => navigate('notifications')}><Icon name="bell"/>{!!unread.data?.count && <span className="notification-count">{unread.data.count}</span>}</button></div></header>
+      <div className="topbar-tools"><ThemeSelector/><LanguageSelector/><button type="button" className="icon-button notification-button" aria-label={notificationLabel} title={notificationLabel} onClick={() => navigate('notifications')}><Icon name="bell"/>{unreadCount > 0 && <span className="notification-count" aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span>}</button></div></header>
       <main className="dashboard-main"><div className="welcome-heading"><div><h1>{section === 'overview' && identity.nombres ? t('ws.hello', { name: identity.nombres }) : title}</h1></div>
         <div className="overview-heading-actions"><button type="button" className="button button-secondary" onClick={refresh}>{t('ws.refresh')}</button>
           {investor && <button type="button" className="button button-primary" onClick={() => beginTrade({ symbol: '', side: 'BUY' })}>{t('ws.newTrade')} <Icon name="plus" size={16}/></button>}</div></div>

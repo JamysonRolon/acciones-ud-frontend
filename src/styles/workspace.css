@@ -44,8 +44,11 @@
 .dynamic-dashboard .sidebar-bottom .account-menu-actions button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 12px 8px; min-height: 44px; font-size: 12px; border: 0; border-radius: 7px; }
 .account-menu-actions button:hover { background: var(--surface-soft); }
 .account-menu summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
-.dynamic-dashboard .topbar-tools .notification-button { display: inline-flex; position: relative; min-height: 40px; min-width: 40px; }
-.notification-count { position: absolute; top: 0; right: 0; padding: 2px 4px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 9px; }
+.dynamic-dashboard .sidebar > .brand + nav { margin-top: 30px; }
+.dynamic-dashboard .topbar-tools .notification-button { display: inline-flex; position: relative; align-items: center; justify-content: center; flex-shrink: 0; min-height: 44px; min-width: 44px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); transition: background-color .15s, border-color .15s; }
+.dynamic-dashboard .topbar-tools .notification-button:hover { background: var(--surface-soft); border-color: var(--accent-border); }
+.dynamic-dashboard .topbar-tools .notification-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dynamic-dashboard .notification-button > .notification-count { position: absolute; top: -5px; right: -4px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 18px; width: auto; height: 18px; padding: 0 4px; border: 2px solid var(--surface); border-radius: 999px; background: #b91c1c; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .premium-welcome, .help-hero { display: flex; align-items: center; gap: 24px; padding: 28px; margin: 0 0 24px; border: 1px solid var(--accent-border); border-radius: 18px; background: linear-gradient(135deg, var(--accent-soft), var(--surface)); }
 .premium-welcome > div, .help-hero > div { flex: 1; min-width: 0; }
 .premium-welcome h2, .help-hero h2 { font-size: 26px; line-height: 1.25; text-wrap: balance; margin-bottom: 9px; }

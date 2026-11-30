@@ -173,7 +173,15 @@ try {
     await check('copy-all-network-isolated', async () => assert.deepEqual(external, []))
   } else {
   const run = await setup(browser), { page, f, t, ownCalls, values, currency } = run
-  await check('account-public-uuid-and-owner-routes', async () => { assert.equal(await page.locator('.account-public-id').textContent(), ids.account); assert.ok(ownCalls().some(call => call.path === '/accounts/me/balance')); assert.ok(ownCalls().some(call => call.path === '/portfolio/me')); assert.equal(ownCalls().some(call => /\/(accounts|portfolio)\/9001/.test(call.path)), false) })
+  await check('compact-sidebar-and-owner-routes', async () => {
+    assert.equal(await page.locator('.sidebar .account-switch').count(), 0)
+    assert.equal(await page.locator('.sidebar .account-public-id').count(), 0)
+    assert.equal((await page.locator('.sidebar').innerText()).includes(ids.account), false)
+    await until(() => ownCalls().some(call => call.path === '/accounts/me/balance') && ownCalls().some(call => call.path === '/portfolio/me'), 'Owner resources were not requested')
+    assert.ok(ownCalls().some(call => call.path === '/accounts/me/balance'))
+    assert.ok(ownCalls().some(call => call.path === '/portfolio/me'))
+    assert.equal(ownCalls().some(call => /\/(accounts|portfolio)\/9001/.test(call.path)), false)
+  })
   await run.newTrade()
   await check('server-rounding-three-amounts', async () => { assert.deepEqual(await values(), [currency(103.25), currency(2.07), currency(105.32)]); assert.match(await page.locator('.order-preview').textContent(), /2\s*%/); assert.match(await page.locator('.order-preview-disclaimer').textContent(), /ejecuci/i); assert.equal(ownCalls().some(call => call.path === '/orders/preview' && ('accionId' in call.body || 'precioEstimado' in call.body || 'userId' in call.body)), false) })
   await check('quantity-live-update', async () => { await page.locator('[name=qty]').fill('3'); await until(async () => (await values())[0] === currency(309.74), 'Quantity total stale'); assert.deepEqual(await values(), [currency(309.74), currency(6.19), currency(315.93)]) })
@@ -213,7 +221,17 @@ try {
   await check('notifications-and-alerts-use-opaque-uuids', async () => { await page.getByRole('button', { name: t('ws.unread').replace('{count}', '1'), exact: true }).click(); await page.getByRole('button', { name: 'Marcar como leída', exact: true }).click(); await until(() => ownCalls().some(call => call.path === '/notifications/' + ids.notice + '/read'), 'Read notification UUID absent'); await page.getByRole('button', { name: 'Desactivar', exact: true }).click(); await until(() => ownCalls().some(call => call.path === '/alerts/price/' + ids.alert), 'Alert UUID absent') })
   await check('billing-resource-uuids-remain-opaque', async () => { await run.navigate('premium'); await page.getByRole('button', { name: t('bill.toAnnual'), exact: true }).click(); await until(() => ownCalls().some(call => call.path === '/subscriptions/' + ids.subscription + '/change-plan'), 'Plan UUID absent'); await page.getByRole('button', { name: t('bill.cancel'), exact: true }).click(); await page.getByRole('button', { name: t('bill.cancelYes'), exact: true }).click(); await until(() => ownCalls().some(call => call.path === '/subscriptions/' + ids.subscription + '/cancel'), 'Subscription UUID absent'); assert.ok((await page.locator('.basic-screen').textContent()).includes(ids.receipt)) })
   await check('report-uuid-executions-render-without-numeric-conversion', async () => { await run.navigate('reports'); await until(async () => await page.locator('.table-scroll tbody tr').count() === 1, 'UUID report row absent'); assert.match(await page.locator('.table-scroll tbody tr').textContent(), /AAPL/); assert.ok(ownCalls().some(call => call.path === '/reports/transactions')); await audit(run, 'report-public-uuids') })
-  await check('null-account-shows-no-internal-id', async () => { f.accountId = null; await page.getByRole('button', { name: t('ws.refresh'), exact: true }).click(); await until(async () => await page.locator('.account-public-id').count() === 0, 'Account UUID not cleared'); assert.equal((await page.locator('.account-switch').textContent()).includes('9001'), false) })
+  await check('null-account-shows-no-internal-id', async () => {
+    const previousBalanceReads = ownCalls().filter(call => call.path === '/accounts/me/balance').length
+    f.accountId = null
+    await page.getByRole('button', { name: t('ws.refresh'), exact: true }).click()
+    await until(() => ownCalls().filter(call => call.path === '/accounts/me/balance').length > previousBalanceReads, 'Balance was not refreshed')
+    assert.equal(await page.locator('.sidebar .account-switch').count(), 0)
+    assert.equal(await page.locator('.sidebar .account-public-id').count(), 0)
+    const sidebarText = await page.locator('.sidebar').innerText()
+    assert.equal(sidebarText.includes(ids.account), false)
+    assert.equal(sidebarText.includes('9001'), false)
+  })
   await closeCovered(run.context, run.page, 'trading-' + run.label)
 
   for (const width of [360, 768, 1920]) for (const theme of ['light', 'dark']) for (const language of ['es', 'en']) {
