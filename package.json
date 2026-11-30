@@ -8,13 +8,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/public-site.mjs && node scripts/seo-support.mjs && tsc -b && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "preview": "vite preview",
     "start": "vite"
   },
   "dependencies": {
     "@stomp/stompjs": "^7.5.0",
+    "lightweight-charts": "5.2.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
