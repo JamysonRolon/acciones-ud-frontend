@@ -83,7 +83,10 @@ async function fixture(roles) {
     else if (pathname === '/admin/commissions') data = commissions
     else if (pathname === '/admin/commissions/NASDAQ') { commissions[0].porcentaje = body.rate; data = commissions[0] }
     else if (pathname === '/admin/markets/NASDAQ') { markets[0].enabled = body.enabled; data = markets[0] }
-    else if (pathname === '/admin/instruments/AAPL') { instruments[0].state = body.state; data = instruments[0] }
+    else if (pathname === '/admin/instruments/AAPL') {
+      if (!['ACTIVO', 'SUSPENDIDO', 'RETIRADO'].includes(body.state)) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ detail: 'Unsupported M3 instrument state' }) })
+      instruments[0].state = body.state; data = instruments[0]
+    }
     else if (pathname === '/admin/restrictions') {
       if (method === 'POST') restrictions.push({ id: 1, ...body })
       data = restrictions
@@ -217,7 +220,12 @@ try {
       await page.getByRole('button', { name: t('admin.disable'), exact: true }).first().click()
       await page.getByRole('button', { name: t('admin.enable'), exact: true }).first().waitFor()
       assert.equal(markets[0].enabled, false)
-      await page.locator('.card').last().locator('select').selectOption('SUSPENDIDO')
+      for (const state of ['SUSPENDIDO', 'RETIRADO']) {
+        const pending = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/admin/instruments/AAPL' && response.request().method() === 'PATCH')
+        await page.locator('.card').last().locator('select').selectOption(state)
+        assert.equal((await pending).status(), 200)
+        assert.equal(admin.calls.findLast(call => call.pathname === '/admin/instruments/AAPL' && call.method === 'PATCH').body.state, state)
+      }
       await page.getByRole('button', { name: t('admin.restrictions'), exact: true }).click()
       await page.locator('select[name=targetType]').selectOption('INSTRUMENT')
       await page.locator('input[name=targetCode]').fill('aapl')

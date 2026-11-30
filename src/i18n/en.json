@@ -935,7 +935,7 @@
   "admin.disable": "Disable",
   "admin.instrument.ACTIVO": "Active",
   "admin.instrument.SUSPENDIDO": "Suspended",
-  "admin.instrument.DESLISTADO": "Delisted",
+  "admin.instrument.RETIRADO": "Delisted",
   "admin.restrictionHelp": "Enter dates in your device's time zone. The restriction applies during that interval.",
   "admin.targetType": "Restrict",
   "admin.targetCode": "Market code or symbol",
