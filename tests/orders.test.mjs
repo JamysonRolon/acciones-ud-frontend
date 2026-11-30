@@ -64,3 +64,11 @@ test('búsqueda de órdenes parcial, sin distinguir mayúsculas, combina estado/
   assert.deepEqual(filterOrders(list, { from: '2026-11-28', to: '2026-11-26' }), [])
   assert.equal(list[0].id, 1)
 })
+
+test('los identificadores públicos UUID se conservan opacos al filtrar y ordenar', () => {
+  const first = '019d6acf-7341-7001-8000-000000000001'
+  const second = '019d6acf-7341-7001-8000-000000000002'
+  const orders = [{ id: first, symbol: 'AAPL', status: 'PENDIENTE', createdAt: '2026-11-29T12:00:00Z' }, { id: second, symbol: 'AAPL', status: 'EJECUTADA', createdAt: '2026-11-29T13:00:00Z' }]
+  assert.deepEqual(filterOrders(orders, { query: 'aap' }).map(order => order.id), [second, first])
+  assert.equal(orders[0].id, first)
+})
