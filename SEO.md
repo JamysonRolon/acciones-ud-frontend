@@ -1,6 +1,6 @@
 # Páginas públicas e indexación
 
-El sitio público está en `https://accionesud.site/`. La aplicación conserva sus servicios y sesión, y se abre en `/app`. La portada utiliza un puente de navegación del mismo origen para las sesiones existentes, los fragmentos de recuperación de contraseña y los retornos de Stripe emitidos anteriormente hacia `/`.
+El sitio público está en `https://accionesud.site/`. La aplicación conserva sus servicios y sesión, y se abre en `/app`. La portada utiliza un puente de navegación del mismo origen para los fragmentos de recuperación de contraseña y los retornos de Stripe emitidos anteriormente hacia `/`. Una sesión existente no redirige automáticamente al visitante: se accede a la aplicación mediante su enlace o `/app`, sin leer credenciales desde la portada.
 
 ## Construcción y rutas
 

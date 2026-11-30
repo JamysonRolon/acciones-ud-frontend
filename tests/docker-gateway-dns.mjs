@@ -10,6 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 const image = process.argv[2] ?? 'acciones-ud-frontend:dns-test'
 const prefix = `acciones-dns-${randomUUID().slice(0, 8)}`
 const network = `${prefix}-network`
+const subnet = `10.231.${Number.parseInt(randomUUID().slice(0, 2), 16)}.0/24`
 const frontend = `${prefix}-frontend`
 const first = `${prefix}-first`
 const second = `${prefix}-second`
@@ -79,7 +80,7 @@ async function checkSocket(base, instance) {
 }
 
 try {
-  docker('network', 'create', network)
+  docker('network', 'create', '--subnet', subnet, network)
   startGateway(first, 'first')
   docker('run', '-d', '--name', frontend, '--network', network, '-p', '127.0.0.1::8080',
     '-e', 'GATEWAY_URL=http://gateway:8080', image)
