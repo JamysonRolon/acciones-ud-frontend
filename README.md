@@ -1,6 +1,6 @@
 # Acciones UD · Frontend
 
-Interfaz de Soltech para practicar operaciones sobre acciones NYSE y NASDAQ con React, TypeScript y Vite. El sitio público ofrece una portada y tres guías; `/app` abre el espacio conectado. El entorno publicado en [accionesud.site](https://accionesud.site) utiliza fondos virtuales, Alpaca Paper y Stripe de prueba. [Contratos REST y eventos](https://github.com/Team3DS/acciones-ud-backend/wiki/Contratos-REST-y-Eventos)
+Interfaz de Soltech para practicar operaciones sobre acciones NYSE y NASDAQ con React, TypeScript y Vite. El sitio público ofrece una portada y tres guías; `/app` abre el espacio conectado. El entorno publicado en [accionesud.site](https://accionesud.site) utiliza fondos virtuales, Alpaca Paper y Stripe de prueba.
 
 ## Desarrollo
 
